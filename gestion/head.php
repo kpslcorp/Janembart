@@ -18,7 +18,7 @@
 }
 		</style>
 		<META NAME='ROBOTS' CONTENT='NOINDEX, NOFOLLOW'>
-		<link rel="shortcut icon" href="<?php echo $url_annuaire; ?>favicon.png" />
+		<link rel="shortcut icon" href="<?php echo $url_annuaire ?? '../'; ?>favicon.png" />
 		<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&display=swap" rel="stylesheet" type='text/css'>
 	</head>
 	<body>

@@ -1,5 +1,5 @@
 <?php 
-require(dirname(__FILE__).'/../config.php');
+require_once(dirname(__FILE__).'/../config.php');
 
 function valid_donnees($donnees){
         $donnees = trim($donnees);
@@ -52,7 +52,7 @@ if ($resultatquest > 0) // Si l'email existe on vérifie le mot de passe
 		
 		if ($valide != 1) { // Si ce n'est pas déja validé
 		
-			if ($tekken == $jin) { // Si ca match => Verification success!
+			if (!empty($tekken) AND hash_equals((string)$tekken, (string)$jin)) { // SECU // Si ca match => Verification success!
 				
 				try
 				{

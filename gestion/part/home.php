@@ -2,7 +2,7 @@
 		<?php
 		
 			$get_order = !empty($_GET['order'])
-					   ? str_replace('-', ' ', strip_tags($_GET['order']))
+					   ? janembart_order($_GET['order'], 'id_site DESC')
 					   : 'url_retour DESC, id_site ASC';
 
 			
@@ -119,7 +119,7 @@
 			
 			<div class='titre_colonne' style='margin-top:5px'>🔗 Vos liens utiles</div>
 			<ul>
-				<li><?php if ($disable_amp != "oui") {?>⚡ Url de la version AMP : <a href="<?php echo $url_annuaire."index-amp.html"; ?>" target="_blank"><?php echo $url_annuaire."index-amp.html"; ?></a><?php } else { echo "Version AMP désactivée depuis le fichier config.php";}?></li>
+				<li><?php if (($disable_amp ?? '') != "oui") {?>⚡ Url de la version AMP : <a href="<?php echo $url_annuaire."index-amp.html"; ?>" target="_blank"><?php echo $url_annuaire."index-amp.html"; ?></a><?php } else { echo "Version AMP désactivée depuis le fichier config.php";}?></li>
 				<li><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACGUlEQVQ4T53TX0hTURzA8e/d3XbnxLUlpaOkFZW0IQqJkQ8t6GHuodAX3YOi/aGQeqgnrd4iCOrVpIdhovUWIiQsoX9oPkSFPdjIbGrDJ3Pq5pzc/bk3NuWWNkI7T4dzzu9zfr8f5wg/b5a6VUV4jMBBdjZmUWkV5jvs0/8RvH6Vyoww32lXs3PDgWr0ZcdRFn+QCn9EiS9sKx8NMJ++RqHn1oaskpoeIzH6iOTk639CGmAsP4Op2oe+pBxxz2EtKPn1JSvPbqCsRvJCGvDnrljsoKD2EgUnWkA0kFmeI+pvJBOZ/QvRAKmqAaniHOm5ceTxgVyQ3u7C0tKDaCsjsxRmucuLkljahOTvgZJmbcxPfPgeusLdWNufI1r3I38JEHtyMT8g7j2K8YgbyenBcKg2dyj57S3Rvlb0die29iHQiSz7G0mF3mlI3h5IzjqKmroQjGYSI92sBu5S1HAfU00zyclXRHtb8gCCgFRxFjJp5GAAyenF0uyHTIrIg5PoTEXYrr8BJc3CHReqvJJDfjexsh6Lrzu3GOs/jxwcxnplEIOjJpdBNpPijg/orPuI9vhITo1sAaoasDQ93AAuIAdfYHZfpbDuNvLEELGnl9nV1k/2vcQHO1l737cZIFtCZf16CRNDoKroS49hdHrILIaRPw8gubyIJeWkvo+SCn/SgBnAsa2Hv/WQQCj7G08BvTv+kQIhFKHtFxlX1+he0M78AAAAAElFTkSuQmCC"> Url du flux RSS : <a href="<?php echo $url_annuaire."flux/rss.xml"; ?>" target="_blank"><?php echo $url_annuaire."flux/rss.xml"; ?></a></li>
 				<li>📂 Url des sitemaps : <a href="<?php echo $url_annuaire."sitemap/sitemap-1.html"; ?>" target="_blank"><?php echo $url_annuaire."sitemap/sitemap-1.html"; ?></a></li>
 			</ul>

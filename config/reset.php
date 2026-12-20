@@ -1,7 +1,7 @@
 <?php require('pwdrecovery/app_logic.php'); ?>
 
 <?php 
-require(dirname(__FILE__).'/../config.php');
+require_once(dirname(__FILE__).'/../config.php');
 $title = "Password Reset PHP";
 include ('../gestion/head.php'); ?>
 

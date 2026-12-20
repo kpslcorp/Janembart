@@ -12,8 +12,8 @@ if($aiguilleur=='1'){
 	</tr>
 	<tr>
 		<td>
-			<input value="<?php echo $_GET['id']; ?>" name="id_a_retrograder" type="hidden" />
-			<input value="<?php echo $_GET['ticket']; ?>" name="id_ticket" type="hidden" />
+			<input value="<?php echo intval($_GET['id']); ?>" name="id_a_retrograder" type="hidden" />
+			<input value="<?php echo intval($_GET['ticket']); ?>" name="id_ticket" type="hidden" />
 			<input value="Valider" type="submit" style="margin-top: 3px;" />
 		</td>
 	</tr>
@@ -25,8 +25,8 @@ if($aiguilleur=='1'){
 
 elseif($aiguilleur=='11'){
 	
-		$id_a_retrograder = valid_donnees($_POST['id_a_retrograder']);
-		$id_ticket = valid_donnees($_POST['id_ticket']); 
+		$id_a_retrograder = intval($_POST['id_a_retrograder']); // SECU
+		$id_ticket = intval($_POST['id_ticket']); // SECU 
 		
 		$res = mysqli_query($connexion,"UPDATE ".TABLE_SITE." SET note='10', url_retour='' WHERE id_site = '".$id_a_retrograder."'");
 		
@@ -80,7 +80,7 @@ elseif($aiguilleur=='2'){
 	</tr>
 	<tr>
 		<td>
-			<input value="<?php echo $_GET['id']; ?>" name="id_ticket" type="hidden" />
+			<input value="<?php echo intval($_GET['id']); ?>" name="id_ticket" type="hidden" />
 			<input value="Valider" type="submit" style="margin-top: 3px;" />
 		</td>
 	</tr>
@@ -92,7 +92,7 @@ elseif($aiguilleur=='2'){
 
 elseif($aiguilleur=='21'){
 		
-		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_RELANCE." WHERE id_ticket ='".$_POST['id_ticket']."'"); 
+		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_RELANCE." WHERE id_ticket ='".intval($_POST['id_ticket'])."'"); 
 
 		if ($res) {
 ?>

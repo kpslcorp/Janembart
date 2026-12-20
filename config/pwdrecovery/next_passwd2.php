@@ -1,7 +1,7 @@
 <?php 
 session_start();
 // connect to database
-require(dirname(__FILE__).'/../../config.php');
+require_once(dirname(__FILE__).'/../../config.php');
 $db = mysqli_connect($serveur, $nom_utilisateur, $pass, $base_de_donnee);
 
 $i_reset = SQL_PREFIXE.'reset';
@@ -9,7 +9,15 @@ $i_user = SQL_PREFIXE.'u';
 
 $new_pass = mysqli_real_escape_string($db, $_POST['new_pass']);
 $new_pass_c = mysqli_real_escape_string($db, $_POST['new_pass_c']);
-$email = mysqli_real_escape_string($db, $_POST['el_mail']);
+// SECU : l'email vient du jeton validé en session, jamais du formulaire
+$id_tok = intval($_SESSION['id_du_token'] ?? 0);
+$res_tok = mysqli_query($db, "SELECT email, salledutemps FROM $i_reset WHERE id = $id_tok LIMIT 1");
+$row_tok = $res_tok ? mysqli_fetch_assoc($res_tok) : null;
+if (!$row_tok OR (strtotime($row_tok['salledutemps']) + 900 < time())) {
+	session_destroy();
+	exit("Lien invalide ou expiré. Merci de relancer la procédure.");
+}
+$email = mysqli_real_escape_string($db, $row_tok['email']);
 
 ?>
 
@@ -35,7 +43,7 @@ if ($error == 0) {
 
 		$pwd_peppered = hash_hmac("sha256", $new_pass, $pepper);
 		$new_pass = password_hash($pwd_peppered, PASSWORD_DEFAULT);
-		$sql = "UPDATE $i_user SET password='$new_pass' WHERE mail='$email';DELETE FROM $i_reset WHERE id ='".intval($_SESSION['id_du_token'])."'";
+		$sql = "UPDATE $i_user SET password='$new_pass' WHERE mail='$email';DELETE FROM $i_reset WHERE email ='$email'"; // SECU : purge de tous les jetons du compte
 		$results = mysqli_multi_query($db, $sql);
 		
 		$login_url = $url_annuaire.'acces-pro/login.php';

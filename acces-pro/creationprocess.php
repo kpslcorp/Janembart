@@ -1,6 +1,6 @@
 <?php
 session_start();
-require(dirname(__FILE__).'/../config.php');
+require_once(dirname(__FILE__).'/../config.php');
 $title="Création du compte";
 include ('../gestion/head.php');
 $i_user = SQL_PREFIXE.'u';
@@ -10,6 +10,7 @@ function validator($donnees){
         $donnees = trim($donnees);
         $donnees = stripslashes($donnees);
         $donnees = htmlspecialchars($donnees);
+		$donnees = str_replace('\\', '&#92;', $donnees); // SECU
 		$donnees = strip_tags($donnees);
 		$donnees = str_replace('"', '', $donnees);
 		$donnees = str_replace("'","&#039;",$donnees);
@@ -26,20 +27,20 @@ function validator($donnees){
 	$pwd_peppered = hash_hmac("sha256", $pwd, $pepper);
 	$password = password_hash($pwd_peppered, PASSWORD_DEFAULT);
 	
-	$token = base_convert(hash('sha256', time() . mt_rand()), 16, 36);	// Pour valider l'adresse email
+	$token = bin2hex(random_bytes(32)); // SECU	// Pour valider l'adresse email
 	
 try
 			{
 				$db = mysqli_connect($serveur, $nom_utilisateur, $pass, $base_de_donnee);
 				mysqli_set_charset($db, "utf8");
 				if (mysqli_connect_errno()) {
-					echo "Failed to connect to MySQL: " . mysqli_connect_error();
+					exit("Erreur de connexion à la base de données"); // SECU
 				}
 			}
 			
 			catch(Exception $e)
 			{
-				die('Erreur : '.$e->getMessage());
+				die('Erreur de connexion à la base de données'); // SECU
 			}	
 
 $errors = []; // you can add errors to this array.

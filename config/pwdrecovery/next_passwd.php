@@ -14,7 +14,7 @@ setcookie("securz",$smarttoken,$arr_cookie_options_reset) ; // Génération du C
 $_SESSION['smarttoken'] = $smarttoken; // Génération de la variable de session
 
 // connect to database
-require(dirname(__FILE__).'/../../config.php');
+require_once(dirname(__FILE__).'/../../config.php');
 $db = mysqli_connect($serveur, $nom_utilisateur, $pass, $base_de_donnee);
 
 $i_reset = SQL_PREFIXE.'reset';
@@ -70,9 +70,6 @@ if (!empty($email)) {
 		<div class="form-group">
 			<label>Confirmer mon nouveau mot de passe</label>
 			<input type="password" name="new_pass_c" required="required" class="form__input">
-		</div>
-		<div style="display:none;">
-			<input type="mail" name="el_mail" required="required" value="<?php echo $email; ?>" >
 		</div>
 		<div class="form-group">
 			<input id="submit" type="submit" name="reset-password" class="form__submit" value="Envoyer">

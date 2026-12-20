@@ -116,7 +116,7 @@ elseif($aiguilleur=='12'){ // Update Catégorie
 			$$index = mysqli_real_escape_string($connexion,trim($valeur));
 		  }
 		  
-		  $sql = "UPDATE ".TABLE_CAT." SET titre='".$titre."', description='".$description."'WHERE id_cat = '".$_POST['id']."'";
+		  $sql = "UPDATE ".TABLE_CAT." SET titre='".$titre."', description='".$description."'WHERE id_cat = '".intval($_POST['id'])."'";
 		  
 		  $res = mysqli_query($connexion,$sql);
 		  
@@ -134,7 +134,7 @@ elseif($aiguilleur=='12'){ // Update Catégorie
 
 elseif($aiguilleur=='47'){ // Supression Catégorie
 		
-		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_CAT." WHERE id_cat ='".$_GET['id']."'"); 
+		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_CAT." WHERE id_cat ='".intval($_GET['id'])."'"); 
 		  
 		  if ($res) {
 			
@@ -150,7 +150,7 @@ elseif($aiguilleur=='47'){ // Supression Catégorie
 
 elseif($aiguilleur=='46'){ // Supression Section
 		
-		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_SECT." WHERE id_sect ='".$_GET['id']."'"); 
+		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_SECT." WHERE id_sect ='".intval($_GET['id'])."'"); 
 		  
 		  if ($res) {
 			
@@ -254,7 +254,7 @@ elseif($aiguilleur=='22'){ // Update Section
 
 		foreach($_POST as $index => $valeur) {$$index = mysqli_real_escape_string($connexion,trim($valeur));}
 		  
-		$sql = "UPDATE ".TABLE_SECT." SET titre='".$titre."', id_cat='".$id_cat."', description='".$description."' WHERE id_sect = '".$_POST['id']."'";
+		$sql = "UPDATE ".TABLE_SECT." SET titre='".$titre."', id_cat='".$id_cat."', description='".$description."' WHERE id_sect = '".intval($_POST['id'])."'";
 
 		$res = mysqli_query($connexion,$sql);
 		  

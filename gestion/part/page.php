@@ -4,7 +4,7 @@ $aiguilleur = isset($_GET['f']) ? $_GET['f'] : NULL;
 $io_dir_pics_page = BATBASE."/pxpage";
 
 if (!is_dir($io_dir_pics_page)) {
-	mkdir($io_dir_pics_page, 0777, true);
+	mkdir($io_dir_pics_page, 0755, true);
 }
 
 // Compress image
@@ -142,7 +142,9 @@ if (strlen($message) > strlen($msg_erreur)) {
 				$whitelist_type = array('image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/webp');
 				if (!in_array($_FILES['image_upload']['type'], $whitelist_type)) {$msg .= "La pièce jointe n'est pas une image"; }
 									
-				if ($_FILES['image_upload']['size'] > $max_size) { // Si supérieur à 100Mo on compresse
+				if (!empty($msg) OR (@getimagesize($_FILES['image_upload']['tmp_name']) === false)) { // SECU : fichier refusé si ce n'est pas une vraie image
+					echo "<p class='align_center'>Image refusée : fichier non valide.</p>";
+				} elseif ($_FILES['image_upload']['size'] > $max_size) { // Si supérieur à 100Mo on compresse
 					
 					compressImage($_FILES['image_upload']['tmp_name'], $saveto, 20);
 				
@@ -191,7 +193,9 @@ elseif($aiguilleur=='12'){
 					if (!in_array($_FILES['image_upload']['type'], $whitelist_type)) {$msg .= "La pièce jointe n'est pas une image"; }
 										
 					
-					if ($_FILES['image_upload']['size'] > $max_size) { // Si supérieur à 100Mo on compresse
+					if (!empty($msg) OR (@getimagesize($_FILES['image_upload']['tmp_name']) === false)) { // SECU : fichier refusé si ce n'est pas une vraie image
+						echo "<p class='align_center'>Image refusée : fichier non valide.</p>";
+					} elseif ($_FILES['image_upload']['size'] > $max_size) { // Si supérieur à 100Mo on compresse
 						
 						compressImage($_FILES['image_upload']['tmp_name'], $saveto, 20);
 					
@@ -225,7 +229,7 @@ elseif($aiguilleur=='2'){
 		<td style="text-align:center"><input type="radio" name="ok" id="oui" />❌ Oui</td>
 	</tr>
 	<tr>
-		<td><input value="<?php echo $_GET['id']; ?>" name="id" type="hidden" style="margin-top: 3px;" /><input value="Valider" type="submit" style="margin-top: 3px;" /></td>
+		<td><input value="<?php echo intval($_GET['id']); ?>" name="id" type="hidden" style="margin-top: 3px;" /><input value="Valider" type="submit" style="margin-top: 3px;" /></td>
 	</tr>
 </table>
 </form>
@@ -234,7 +238,7 @@ elseif($aiguilleur=='2'){
 
 elseif($aiguilleur=='21'){
 		
-		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_PAGE." WHERE id_page ='".$_POST['id']."'"); 
+		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_PAGE." WHERE id_page ='".intval($_POST['id'])."'"); 
 
 		if ($res) {
 ?>

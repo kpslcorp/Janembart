@@ -19,7 +19,7 @@ if (isset($_SESSION['loggedin'])){
 		
 		$id_user = $_SESSION['id_user'];
 		$mail_user = $_SESSION['mail_user'];
-		$id_du_site_sur_le_billard = $_POST['id_site'];
+		$id_du_site_sur_le_billard = intval($_POST['id_site']); // SECU
 }
 	
 else {

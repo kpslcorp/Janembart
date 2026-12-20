@@ -29,7 +29,7 @@ include 'header.php';
 		
 		$id_user = $_SESSION['id_user'];
 		$mail_user = $_SESSION['mail_user'];
-		$id_site = $_POST['id_site'];
+		$id_site = intval($_POST['id_site']); // SECU
 		
 		echo self_upgrade4pro ($id_user, $mail_user, $id_site);
 		

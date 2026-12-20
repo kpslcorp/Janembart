@@ -315,7 +315,7 @@ elseif($aiguilleur=='6'){
 			// Gestion du tri
 			if(!empty($_GET['order'])){
 				
-				$get_order = str_replace('-', ' ', strip_tags($_GET['order']));
+				$get_order = janembart_order($_GET['order'], 'id_site DESC');
 				
 			} else {
 				

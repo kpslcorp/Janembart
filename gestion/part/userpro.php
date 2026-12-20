@@ -2,7 +2,7 @@
 $aiguilleur = isset($_GET['f']) ? $_GET['f'] : NULL;
 if($aiguilleur=='1') { 
 
-	$id = valid_donnees($_GET['id']);
+	$id = intval($_GET['id']); // SECU
 	$mescomptespros = mysqli_query($connexion, "SELECT * FROM ".TABLE_USER." WHERE id_user = '$id'");
 					 
 	foreach ($mescomptespros as $mcp) {
@@ -113,7 +113,7 @@ if($aiguilleur=='1') {
 		</tr>
 		<tr>
 			<td>
-				<input value="<?php echo $_GET['id']; ?>" name="id" type="hidden" />
+				<input value="<?php echo intval($_GET['id']); ?>" name="id" type="hidden" />
 				<input value="Valider" type="submit" style="margin-top: 3px;" />
 			</td>
 		</tr>
@@ -127,8 +127,8 @@ if($aiguilleur=='1') {
 
 elseif($aiguilleur=='12'){
 
-		$postcredit = $_POST['credit'];
-		$postid = $_POST['id_user'];
+		$postcredit = intval($_POST['credit']); // SECU
+		$postid = intval($_POST['id_user']); // SECU
 		$email_user = $_POST['mail_user'];
 		
 		$sql = "UPDATE ".TABLE_USER." SET credit='$postcredit' WHERE id_user = '$postid'";
@@ -169,7 +169,7 @@ elseif($aiguilleur=='2'){
 	</tr>
 	<tr>
 		<td>
-			<input value="<?php echo $_GET['id']; ?>" name="id" type="hidden" />
+			<input value="<?php echo intval($_GET['id']); ?>" name="id" type="hidden" />
 			<input value="Valider" type="submit" style="margin-top: 3px;" />
 		</td>
 	</tr>
@@ -181,7 +181,7 @@ elseif($aiguilleur=='2'){
 
 elseif($aiguilleur=='21'){
 		
-		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_USER." WHERE id_user ='".$_POST['id']."'"); 
+		$res = mysqli_query($connexion,"DELETE FROM ".TABLE_USER." WHERE id_user ='".intval($_POST['id'])."'"); 
 
 		if ($res) {
 ?>
@@ -196,7 +196,7 @@ elseif($aiguilleur=='21'){
 }
 
 elseif($aiguilleur=='31'){
-		$postid = $_POST['id'];
+		$postid = intval($_POST['id']); // SECU
 		$sql = "UPDATE ".TABLE_USER." SET valide=1 WHERE id_user = '$postid'";
 		$res = mysqli_query($connexion,$sql); 
 		if ($res) {

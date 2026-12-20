@@ -27,7 +27,19 @@ header("Cache-Control: post-check=0, pre-check=0", false);
 header("Pragma: no-cache");
 ini_set( 'default_charset', 'utf-8' );
 
-require(dirname(__FILE__).'/../config.php');
+require_once(dirname(__FILE__).'/../config.php');
+
+// SECU anti-CSRF : toute action (POST, suppression, vidage du cache) doit venir du back-office lui-même
+$j_actions_sensibles = (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST')
+	OR (isset($_GET['f']) AND in_array((string)$_GET['f'], array('31', '46', '47'), true))
+	OR (isset($_GET['act']) AND $_GET['act'] === 'cache');
+if ($j_actions_sensibles) {
+	$j_provenance = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
+	if (empty($j_provenance) OR (strtolower((string)parse_url($j_provenance, PHP_URL_HOST)) !== strtolower((string)parse_url($url_annuaire, PHP_URL_HOST)))) {
+		http_response_code(403);
+		exit('Action refusée (origine non vérifiée). Repassez par le back-office.');
+	}
+}
 
 require(dirname(__FILE__).'/../bs-includes/general.php');
 

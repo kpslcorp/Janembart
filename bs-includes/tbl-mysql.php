@@ -21,6 +21,20 @@ define('TABLE_SITE',SQL_PREFIXE.'site');
 define('TABLE_USER',SQL_PREFIXE.'u');
 define('TABLE_RELANCE',SQL_PREFIXE.'relance');
 
+// SECU : URL http(s) uniquement (bloque javascript:, data:, etc.)
+function janembart_url_ok($u) {
+	return (bool) preg_match('#^https?://[^\s<>"\'`\\\\]+$#i', html_entity_decode((string)$u, ENT_QUOTES, 'UTF-8'));
+}
+
+// SECU : tri admin en liste blanche (format "colonne-ASC" ou "colonne-DESC")
+function janembart_order($o, $defaut) {
+	$cols = array('id_site','url','titre','mail_auteur','url_retour','note','valide','dat','date2validation','type','sect');
+	if (preg_match('#^([a-z0-9_]+)-(ASC|DESC)$#i', (string)$o, $m) && in_array(strtolower($m[1]), $cols, true)) {
+		return strtolower($m[1]).' '.strtoupper($m[2]);
+	}
+	return $defaut;
+}
+
 function rcp_site($id_site, $section, $order, $valide, $type, $limit){
 
 	global $url_annuaire, $extension;
@@ -356,6 +370,7 @@ function valid_donnees($donnees){
         $donnees = trim($donnees);
         $donnees = stripslashes($donnees);
         $donnees = htmlspecialchars($donnees);
+		$donnees = str_replace('\\', '&#92;', $donnees); // SECU : neutralise l'antislash (injection SQL)
 		$donnees = strip_tags($donnees);
 		$donnees = str_replace('"', '', $donnees);
 		$donnees = str_replace("'","&#039;",$donnees);
@@ -377,6 +392,7 @@ function valid_donnees_light($donnees){
 		$donnees = trim($donnees);
 		$donnees = stripslashes($donnees);
         $donnees = htmlspecialchars($donnees);
+		$donnees = str_replace('\\', '&#92;', $donnees); // SECU : neutralise l'antislash (injection SQL)
 		$donnees = str_replace('"', '&quot;', $donnees);
 		$donnees = str_replace("'","&#039;",$donnees);
 		$donnees = str_ireplace("h1","h2",$donnees);
@@ -516,12 +532,11 @@ function self_upgrade4pro ($id_pro, $mail_pro, $id_site) {
 		if ($qqchcloche == "")
 		{
 						
-			$sql = "
-			UPDATE ".TABLE_USER." SET credit = credit - 1 WHERE id_user = '$id_pro';
-			UPDATE ".TABLE_SITE." SET note = 70 WHERE id_site = '$id_site';
-			";
+			$id_pro = intval($id_pro); // SECU
+			$id_site = intval($id_site); // SECU
+			$sql = "UPDATE ".TABLE_USER." SET credit = credit - 1 WHERE id_user = $id_pro AND credit > 0";
 
-			if(mysqli_multi_query($connexion, $sql)){		
+			if (mysqli_query($connexion, $sql) AND (mysqli_affected_rows($connexion) == 1) AND mysqli_query($connexion, "UPDATE ".TABLE_SITE." SET note = 70 WHERE id_site = $id_site")) {		
 					
 				$destinataire = $mail_pro;
 				$sujet = "🚀 Votre site ID # $id_site vient d'être boosté avec succès !";
@@ -540,7 +555,7 @@ function self_upgrade4pro ($id_pro, $mail_pro, $id_site) {
 			else {
 				
 				//echo mysqli_error($connexion);
-				$cadonnekoi = $sql;
+				$cadonnekoi = "<h1>Erreur</h1><p>L'opération n'a pas pu aboutir.</p>"; // SECU : ne plus afficher la requête
 			}
 			
 		} else {
@@ -558,13 +573,13 @@ function self_updatewebsite() {
 	global $_POST;
 	global $nb_cara_description;
 	
-	$id = valid_donnees($_POST["id"]);
+	$id = intval($_POST["id"]); // SECU
 	$titre = valid_donnees($_POST["titre"]);
 	$url = valid_donnees($_POST["url"]);
 	$ancre = valid_donnees($_POST["ancre"]);
 	$url_retour = valid_donnees($_POST["url_retour"]);
 	$url_rss = valid_donnees($_POST["url_rss"]); 
-	$sect = valid_donnees($_POST["sect"]);
+	$sect = intval($_POST["sect"]); // SECU
 	$mail_auteur = valid_donnees($_POST["mail_auteur"]);
 	$description = valid_donnees_light($_POST["description"]);
 	
@@ -575,6 +590,12 @@ function self_updatewebsite() {
 	$msg_ok = "<p class='align_center'>🔥 ROYAL : Votre site a bien été modifié ‍🔥</p>";
 	$message_retour = "<p class='recommencer'>J'ai bien lu les consignes ci-dessus et je corrige mes erreurs : <a href='javascript:history.go(-1)'>Retourner sur le formulaire</a></p>";
 	$message = $msg_erreur;
+
+	// SECU : URL http(s) uniquement
+	if ((!janembart_url_ok($url)) OR (!empty($url_rss) AND !janembart_url_ok($url_rss)) OR (!empty($url_retour) AND !janembart_url_ok($url_retour))) {
+		$message .= '<li style="color:red;">Les URL doivent commencer par http:// ou https://</li>';
+		$e=1;
+	}
 	
 	
 	if (empty($id))
@@ -627,7 +648,8 @@ function self_updatewebsite() {
 		
 	} else {
 	
-			$sql = "UPDATE ".TABLE_SITE." SET titre='".$titre."',  url='".$url."', ancre='".$ancre."', url_rss='".$url_rss."', sect='".$sect."', description='".$description."' WHERE id_site = '".$id."'";
+			$revalidation = ($bb[0]["url"] != $url) ? ", valide='2'" : ""; // SECU : URL modifiée => retour en modération
+			$sql = "UPDATE ".TABLE_SITE." SET titre='".$titre."',  url='".$url."', ancre='".$ancre."', url_rss='".$url_rss."', sect='".$sect."', description='".$description."'".$revalidation." WHERE id_site = '".$id."'";
 			
 			$res = mysqli_query($connexion, $sql);
 		
@@ -744,7 +766,7 @@ function site_register($description_c, $fastpass, $coins) {
 	$ancre = valid_donnees($_POST["ancre"]);
 	$url_retour = valid_donnees($_POST["url_retour"]);
 	$url_rss = valid_donnees($_POST["url_rss"]); 
-	$sect = valid_donnees($_POST["sect"]);
+	$sect = intval($_POST["sect"]); // SECU
 	$mail_auteur = valid_donnees($_POST["mail_auteur"]);
 	
 	if ($fastpass == "yes") {
@@ -789,6 +811,12 @@ function site_register($description_c, $fastpass, $coins) {
 	$message_retour = "<p class='recommencer'>J'ai bien lu les consignes ci-dessus et je corrige mes erreurs : <a href='javascript:history.go(-1)'>Retourner sur le formulaire</a></p>";
 	
 	$message = $msg_erreur;
+
+	// SECU : URL http(s) uniquement
+	if ((!janembart_url_ok($url)) OR (!empty($url_rss) AND !janembart_url_ok($url_rss)) OR (!empty($url_retour) AND !janembart_url_ok($url_retour))) {
+		$message .= '<li style="color:red;">Les URL doivent commencer par http:// ou https://</li>';
+		$e=1;
+	}
 	
 	if ($_SESSION['statut'] == "kaioh")	{  // Si on est admin, credit illimité !
 		

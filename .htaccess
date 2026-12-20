@@ -1,3 +1,13 @@
+# SECU : interdit la lecture des error_log et des fichiers de sauvegarde (tous sous-dossiers)
+<FilesMatch "(^error_log$|\.(avant-bascule|bak|old|orig|save|sql|log|zip|rar)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 RewriteEngine on
 # Start Abuse Agent Blocking
 RewriteCond %{HTTP_USER_AGENT} "^Mozilla.*Indy" [NC,OR]

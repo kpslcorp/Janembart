@@ -1,5 +1,8 @@
 <?php 
 
+// SECU : refuse toute réinstallation si l'annuaire est déjà installé
+if (file_exists(dirname(__FILE__).'/config.php')) { exit('Annuaire déjà installé.'); }
+
 $title="Installation en cours...";
 include ('gestion/head.php');
 			
@@ -16,7 +19,7 @@ $hp_metadesc = addslashes($_POST["hp_metadesc"]);
 $nb_fiche_section = $_POST["nb_fiche_section"];
 $way_of_the_fight = getcwd();
 $extension = ".html";
-$version="3.2.1";
+$version="3.3";
 $datdujour = date("Y-m-d H:i:s");
 
 // Detection du protocole (y compris via Flexible SSL de Cloudflare)

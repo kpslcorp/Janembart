@@ -71,7 +71,12 @@ include 'header.php';
 
 			<div class="j_site_description">
 			
-			<?php echo htmlspecialchars_decode(nl2br(stripslashes($s['description']))); ?>
+			<?php // SECU : balises autorisées en liste blanche, attributs d'événements et javascript: retirés
+			$j_desc = htmlspecialchars_decode(nl2br(stripslashes($s['description'])));
+			$j_desc = strip_tags($j_desc, '<p><br><strong><b><em><i><u><ul><ol><li><h2><h3><h4><blockquote><a>');
+			$j_desc = preg_replace('/\s(on[a-z]+|style|formaction|srcdoc)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $j_desc);
+			$j_desc = preg_replace('/(href\s*=\s*["\']?)\s*(javascript|data|vbscript):/i', '$1#', $j_desc);
+			echo $j_desc; ?>
 			
 			<?php if (!empty($s['ancre'])) {$janembart_anchor = stripslashes($s['ancre']);} else { $janembart_anchor = stripslashes($s['titre']); } ?>
 			
@@ -102,9 +107,19 @@ include 'header.php';
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_ENCODING       => '', 
         CURLOPT_MAXREDIRS      => 5,
+        CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS, // SECU anti-SSRF
+        CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, // SECU anti-SSRF
     ]);
 
-    $data = curl_exec($curl);
+    // SECU anti-SSRF : refuse les IP privées / réservées
+    $j_rss_host = parse_url($url_rss, PHP_URL_HOST);
+    $j_rss_ip = $j_rss_host ? gethostbyname($j_rss_host) : '';
+    if (!janembart_url_ok($url_rss) OR !filter_var($j_rss_ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+        $data = false;
+    } else {
+        curl_setopt($curl, CURLOPT_RESOLVE, array($j_rss_host.':80:'.$j_rss_ip, $j_rss_host.':443:'.$j_rss_ip));
+        $data = curl_exec($curl);
+    }
 	$http = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
     curl_close($curl);
 

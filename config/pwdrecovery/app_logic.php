@@ -5,7 +5,7 @@ $errors = [];
 
 
 // connect to database
-require(dirname(__FILE__).'/../../config.php');
+require_once(dirname(__FILE__).'/../../config.php');
 $db = mysqli_connect($serveur, $nom_utilisateur, $pass, $base_de_donnee);
 
 $i_reset = SQL_PREFIXE.'reset';

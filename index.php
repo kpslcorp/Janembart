@@ -41,7 +41,23 @@ if (!file_exists($xfiles)) {
 		
 	// Fin de la Gestion AMP
 
-	$cache = 'cache/cachetoi'.sha1($_GET['act'] . $_GET['id'] . $_GET['p']. $_GET['c'].$_GET['format'].$wizamp);
+	$cache = 'cache/cachetoi'.sha1(preg_replace('/[^a-z0-9]/i', '', substr((string)($_GET['act'] ?? ''), 0, 20)) . intval($_GET['id'] ?? 0) . intval($_GET['p'] ?? 0) . intval($_GET['c'] ?? 0) . (in_array(($_GET['format'] ?? ''), array('xml','html'), true) ? $_GET['format'] : '') . preg_replace('/[^a-z]/', '', (string)($_GET['flux'] ?? '')) . $wizamp); // SECU : clé normalisée (anti-saturation)
+
+// PERF : purge automatique du cache 1 fois par jour (supprime les pages de plus d'1 h, déjà expirées)
+$j_purge_flag = 'cache/derniere_purge.txt';
+if (!file_exists($j_purge_flag) OR (filemtime($j_purge_flag) < time() - 86400)) {
+	@touch($j_purge_flag);
+	$j_purge_n = 0; $j_purge_reste = false;
+	if ($j_purge_dh = @opendir('cache')) {
+		while (($j_purge_f = readdir($j_purge_dh)) !== false) {
+			if (strpos($j_purge_f, 'cachetoi') !== 0) { continue; }
+			if (@filemtime('cache/'.$j_purge_f) < time() - 3600) { @unlink('cache/'.$j_purge_f); $j_purge_n++; }
+			if ($j_purge_n >= 20000) { $j_purge_reste = true; break; } // au plus 20 000 par chargement
+		}
+		closedir($j_purge_dh);
+	}
+	if ($j_purge_reste) { @touch($j_purge_flag, time() - 86401); } // il en reste : on continue au chargement suivant
+}
 
 	$act = htmlspecialchars($_GET['act']);
 

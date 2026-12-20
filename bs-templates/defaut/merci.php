@@ -62,7 +62,7 @@ if ($_COOKIE["PaypalThx"] == "sechgut") {		// Si la page merci a déjà été af
 	
 	
 	// Passage au statut 4 Paiement à priori effectué, a confirmer
-	$sql_go_to_step_4 = "UPDATE ".TABLE_SITE." SET valide='4' WHERE id_site = '".$id."'";
+	$sql_go_to_step_4 = "UPDATE ".TABLE_SITE." SET valide='4' WHERE id_site = ".intval($id)." AND valide IN (2,3)"; // SECU : ne peut plus dépublier un site en ligne
 	$res = mysqli_query($connexion,$sql_go_to_step_4);
 	
 	setcookie("PaypalThx","sechgut", time()+3600, "/");	// On paramètre le cookie pour empecher le rechargement de la page
